@@ -4,6 +4,7 @@ import Time from "./components/Time";
 import FirefoxApp from "./components/FirefoxApp";
 import SettingsApp from "./components/SettingsApp";
 import Dock from "./components/Dock";
+import SmallScreen from "./components/SmallScreen";
 import "./assets/main.css";
 
 function getFirefoxDefaultX() {
@@ -100,14 +101,17 @@ function App() {
 	}
 
 	return (
-		<div>
-			<header>
-				<Time />
-			</header>
-			<Dock openApp={openApp} resetAppPos={resetAppPos} />
-			<SettingsApp windowX={settingsWindowX} windowY={settingsWindowY} isOpen={settingsWindowOpen} isTopWindow={topWindow === "settings"} closeApp={() => closeApp("settings")} setTopWindow={() => setTopWindow("settings")} />
-			<FirefoxApp windowX={firefoxWindowX} windowY={firefoxWindowY} isOpen={firefoxWindowOpen} isTopWindow={topWindow === "firefox"} closeApp={() => closeApp("firefox")} setTopWindow={() => setTopWindow("firefox")} />
-		</div>
+		<>
+			<SmallScreen />
+			<div className="desktop">
+				<header>
+					<Time />
+				</header>
+				<Dock openApp={openApp} resetAppPos={resetAppPos} />
+				<SettingsApp windowX={settingsWindowX} windowY={settingsWindowY} isOpen={settingsWindowOpen} isTopWindow={topWindow === "settings"} closeApp={() => closeApp("settings")} setTopWindow={() => setTopWindow("settings")} />
+				<FirefoxApp windowX={firefoxWindowX} windowY={firefoxWindowY} isOpen={firefoxWindowOpen} isTopWindow={topWindow === "firefox"} closeApp={() => closeApp("firefox")} setTopWindow={() => setTopWindow("firefox")} />
+			</div>
+		</>
 	);
 }
 
