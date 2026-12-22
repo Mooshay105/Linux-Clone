@@ -52,7 +52,10 @@ function FirefoxPage({ address, navigate }: FirefoxPageProps) {
 		);
 	}
 
-	return <iframe className="firefoxFrame" src={address} title={getTitle(address)} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" />;
+	const isOwnSite = new URL(address).origin === window.location.origin;
+	const sandbox = `allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox ${isOwnSite ? "" : "allow-same-origin"}`;
+
+	return <iframe className="firefoxFrame" src={address} title={getTitle(address)} sandbox={sandbox} allow="fullscreen" />;
 }
 
 export default FirefoxPage;

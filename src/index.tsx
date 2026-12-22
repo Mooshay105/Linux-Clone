@@ -6,12 +6,16 @@ import SettingsApp from "./components/SettingsApp";
 import Dock from "./components/Dock";
 import "./assets/main.css";
 
+function getFirefoxDefaultX() {
+	return `${Math.max(80, Math.min(400, window.innerWidth - 810))}px`;
+}
+
 function App() {
 	const defaultWindowX = "400px";
 	const defaultWindowY = "70px";
 	const [settingsWindowOpen, setSettingsWindowOpen] = useState(true);
 	const [firefoxWindowOpen, setFirefoxWindowOpen] = useState(false);
-	const [firefoxWindowX, setFirefoxWindowX] = useState(defaultWindowX);
+	const [firefoxWindowX, setFirefoxWindowX] = useState(getFirefoxDefaultX);
 	const [firefoxWindowY, setFirefoxWindowY] = useState(defaultWindowY);
 	const [settingsWindowX, setSettingsWindowX] = useState(defaultWindowX);
 	const [settingsWindowY, setSettingsWindowY] = useState(defaultWindowY);
@@ -47,7 +51,8 @@ function App() {
 			let offsetX: number, offsetY: number;
 
 			function onMouseDown(e: MouseEvent) {
-				if (parentElement.classList.contains("maximized")) return;
+				if (parentElement.classList.contains("maximized") || e.button !== 0) return;
+				if (e.target instanceof Element && e.target.closest("button, .app-buttons")) return;
 				document.body.classList.add("draggingWindow");
 				offsetX = e.clientX - parentElement.getBoundingClientRect().left;
 				offsetY = e.clientY - parentElement.getBoundingClientRect().top;
@@ -90,7 +95,7 @@ function App() {
 	function resetAppPos() {
 		setSettingsWindowX(defaultWindowX);
 		setSettingsWindowY(defaultWindowY);
-		setFirefoxWindowX(defaultWindowX);
+		setFirefoxWindowX(getFirefoxDefaultX());
 		setFirefoxWindowY(defaultWindowY);
 	}
 

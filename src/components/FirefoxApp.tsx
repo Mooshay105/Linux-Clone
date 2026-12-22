@@ -32,6 +32,10 @@ const FirefoxApp: React.FC<AppProps> = ({ windowX, windowY, isOpen, isTopWindow,
 		return () => window.removeEventListener("blur", onBlur);
 	}, [setTopWindow]);
 
+	useEffect(() => {
+		windowRef.current?.querySelector(".activeFirefoxTab")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+	}, [activeTab.id]);
+
 	function navigate(input: string) {
 		dispatch({ type: "navigate", address: parseAddress(input) });
 	}
@@ -52,29 +56,37 @@ const FirefoxApp: React.FC<AppProps> = ({ windowX, windowY, isOpen, isTopWindow,
 
 	return (
 		<div id="firefox" ref={windowRef} className={`firefoxApp ${isOpen ? "show" : "hide"} ${isMaximized ? "maximized" : ""}`} style={{ top: isMaximized ? "32px" : windowY, left: isMaximized ? "70px" : windowX, zIndex: isTopWindow ? "3" : "1" }} onClick={setTopWindow}>
-			<div className="app-header" onDoubleClick={(e) => e.target === e.currentTarget && setIsMaximized(!isMaximized)}>
+			<div className="app-header" onDoubleClick={(e) => e.target instanceof Element && !e.target.closest("button") && setIsMaximized(!isMaximized)}>
 				<div className="firefoxTabs">
-					{state.tabs.map((tab) => {
-						const title = getTitle(getAddress(tab));
-						return (
-							<div key={tab.id} className={`firefoxTab ${tab.id === activeTab.id ? "activeFirefoxTab" : ""}`}>
-								<button type="button" className="firefoxTabTitle" title={title} aria-pressed={tab.id === activeTab.id} onClick={() => dispatch({ type: "selectTab", id: tab.id })}>
-									{title}
-								</button>
-								<button type="button" className="firefoxTabButton" aria-label={`Close ${title}`} onClick={() => closeTab(tab.id)}>
-									×
-								</button>
-							</div>
-						);
-					})}
+					<div className="firefoxTabStrip">
+						{state.tabs.map((tab) => {
+							const title = getTitle(getAddress(tab));
+							return (
+								<div key={tab.id} className={`firefoxTab ${tab.id === activeTab.id ? "activeFirefoxTab" : ""}`}>
+									<button type="button" className="firefoxTabTitle" title={title} aria-pressed={tab.id === activeTab.id} onClick={() => dispatch({ type: "selectTab", id: tab.id })}>
+										{title}
+									</button>
+									<button type="button" className="firefoxTabButton" aria-label={`Close ${title}`} onClick={() => closeTab(tab.id)}>
+										×
+									</button>
+								</div>
+							);
+						})}
+					</div>
 					<button type="button" className="firefoxTabButton" aria-label="New tab" title="New tab" onClick={() => dispatch({ type: "newTab" })}>
 						+
 					</button>
 				</div>
 				<div className="app-buttons">
-					<img src={minimize} width="24px" height="24px" alt="Minimize" onClick={closeApp} draggable="false" />
-					<img src={maximize} width="24px" height="24px" alt="Maximize" onClick={() => setIsMaximized(!isMaximized)} draggable="false" />
-					<img src={close} width="24px" height="24px" alt="Close" onClick={quit} draggable="false" />
+					<button type="button" aria-label="Minimize" onClick={closeApp}>
+						<img src={minimize} width="24px" height="24px" alt="" draggable="false" />
+					</button>
+					<button type="button" aria-label="Maximize" onClick={() => setIsMaximized(!isMaximized)}>
+						<img src={maximize} width="24px" height="24px" alt="" draggable="false" />
+					</button>
+					<button type="button" aria-label="Close" onClick={quit}>
+						<img src={close} width="24px" height="24px" alt="" draggable="false" />
+					</button>
 				</div>
 			</div>
 			<FirefoxToolbar key={`${activeTab.id}-${activeTab.position}-${getAddress(activeTab)}`} address={getAddress(activeTab)} canGoBack={activeTab.position > 0} canGoForward={activeTab.position < activeTab.history.length - 1} goBack={() => dispatch({ type: "back" })} goForward={() => dispatch({ type: "forward" })} reload={() => dispatch({ type: "reload" })} navigate={navigate} />

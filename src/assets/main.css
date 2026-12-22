@@ -282,7 +282,13 @@ img {
 }
 
 .firefoxApp .app-buttons {
+	display: flex;
 	flex-shrink: 0;
+}
+
+.firefoxApp .app-buttons button {
+	display: flex;
+	padding: 0;
 }
 
 .firefoxTabs {
@@ -292,13 +298,22 @@ img {
 	min-width: 0;
 	gap: 4px;
 	padding-left: 8px;
+	padding-right: 40px;
+}
+
+.firefoxTabStrip {
+	display: flex;
+	gap: 4px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
 }
 
 .firefoxTab {
 	display: flex;
 	align-items: center;
 	flex: 0 1 180px;
-	min-width: 0;
+	min-width: 100px;
 	height: 32px;
 	border-radius: 6px;
 }
