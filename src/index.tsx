@@ -43,10 +43,12 @@ function App() {
 		const headers = document.querySelectorAll<HTMLElement>(".app-header");
 
 		headers.forEach((header) => {
-			let parentElement = header.parentElement as HTMLElement;
+			const parentElement = header.parentElement as HTMLElement;
 			let offsetX: number, offsetY: number;
 
 			function onMouseDown(e: MouseEvent) {
+				if (parentElement.classList.contains("maximized")) return;
+				document.body.classList.add("draggingWindow");
 				offsetX = e.clientX - parentElement.getBoundingClientRect().left;
 				offsetY = e.clientY - parentElement.getBoundingClientRect().top;
 
@@ -74,6 +76,7 @@ function App() {
 					"mouseup",
 					() => {
 						document.removeEventListener("mousemove", onMouseMove);
+						document.body.classList.remove("draggingWindow");
 					},
 					{ once: true },
 				);

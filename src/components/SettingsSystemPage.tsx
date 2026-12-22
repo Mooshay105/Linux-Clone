@@ -15,11 +15,11 @@ function SettingsSystemPage() {
 			</div>
 			<div className="settingsNotCurvedField">
 				<p>Memory</p>
-				<p>32.0 GiB</p>
+				<p>32.0 GiB</p>
 			</div>
 			<div className="settingsBottomCurvedField">
 				<p>Disk Capacity</p>
-				<p>500.0 GB</p>
+				<p>500.0 GB</p>
 			</div>
 		</div>
 	);
