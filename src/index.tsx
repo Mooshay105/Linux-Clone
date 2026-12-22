@@ -4,14 +4,19 @@ import Time from "./components/Time";
 import FirefoxApp from "./components/FirefoxApp";
 import SettingsApp from "./components/SettingsApp";
 import Dock from "./components/Dock";
+import SmallScreen from "./components/SmallScreen";
 import "./assets/main.css";
+
+function getFirefoxDefaultX() {
+	return `${Math.max(80, Math.min(400, window.innerWidth - 810))}px`;
+}
 
 function App() {
 	const defaultWindowX = "400px";
 	const defaultWindowY = "70px";
 	const [settingsWindowOpen, setSettingsWindowOpen] = useState(true);
 	const [firefoxWindowOpen, setFirefoxWindowOpen] = useState(false);
-	const [firefoxWindowX, setFirefoxWindowX] = useState(defaultWindowX);
+	const [firefoxWindowX, setFirefoxWindowX] = useState(getFirefoxDefaultX);
 	const [firefoxWindowY, setFirefoxWindowY] = useState(defaultWindowY);
 	const [settingsWindowX, setSettingsWindowX] = useState(defaultWindowX);
 	const [settingsWindowY, setSettingsWindowY] = useState(defaultWindowY);
@@ -43,10 +48,13 @@ function App() {
 		const headers = document.querySelectorAll<HTMLElement>(".app-header");
 
 		headers.forEach((header) => {
-			let parentElement = header.parentElement as HTMLElement;
+			const parentElement = header.parentElement as HTMLElement;
 			let offsetX: number, offsetY: number;
 
 			function onMouseDown(e: MouseEvent) {
+				if (parentElement.classList.contains("maximized") || e.button !== 0) return;
+				if (e.target instanceof Element && e.target.closest("button, .app-buttons")) return;
+				document.body.classList.add("draggingWindow");
 				offsetX = e.clientX - parentElement.getBoundingClientRect().left;
 				offsetY = e.clientY - parentElement.getBoundingClientRect().top;
 
@@ -74,6 +82,7 @@ function App() {
 					"mouseup",
 					() => {
 						document.removeEventListener("mousemove", onMouseMove);
+						document.body.classList.remove("draggingWindow");
 					},
 					{ once: true },
 				);
@@ -87,19 +96,22 @@ function App() {
 	function resetAppPos() {
 		setSettingsWindowX(defaultWindowX);
 		setSettingsWindowY(defaultWindowY);
-		setFirefoxWindowX(defaultWindowX);
+		setFirefoxWindowX(getFirefoxDefaultX());
 		setFirefoxWindowY(defaultWindowY);
 	}
 
 	return (
-		<div>
-			<header>
-				<Time />
-			</header>
-			<Dock openApp={openApp} resetAppPos={resetAppPos} />
-			<SettingsApp windowX={settingsWindowX} windowY={settingsWindowY} isOpen={settingsWindowOpen} isTopWindow={topWindow === "settings"} closeApp={() => closeApp("settings")} setTopWindow={() => setTopWindow("settings")} />
-			<FirefoxApp windowX={firefoxWindowX} windowY={firefoxWindowY} isOpen={firefoxWindowOpen} isTopWindow={topWindow === "firefox"} closeApp={() => closeApp("firefox")} setTopWindow={() => setTopWindow("firefox")} />
-		</div>
+		<>
+			<SmallScreen />
+			<div className="desktop">
+				<header>
+					<Time />
+				</header>
+				<Dock openApp={openApp} resetAppPos={resetAppPos} />
+				<SettingsApp windowX={settingsWindowX} windowY={settingsWindowY} isOpen={settingsWindowOpen} isTopWindow={topWindow === "settings"} closeApp={() => closeApp("settings")} setTopWindow={() => setTopWindow("settings")} />
+				<FirefoxApp windowX={firefoxWindowX} windowY={firefoxWindowY} isOpen={firefoxWindowOpen} isTopWindow={topWindow === "firefox"} closeApp={() => closeApp("firefox")} setTopWindow={() => setTopWindow("firefox")} />
+			</div>
+		</>
 	);
 }
 
